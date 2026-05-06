@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Стиль привязанности</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+html,body { -webkit-text-size-adjust:100%; overscroll-behavior:none; }
+body { background:#0a0a12; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,Georgia,serif; color:#e8e0c8; }
+.screen { display:none; }
+.screen.active { display:flex; flex-direction:column; min-height:100vh; }
+#intro { justify-content:center; align-items:center; padding:2rem 1.5rem; text-align:center; }
+.tag { font-size:10px; letter-spacing:3px; color:#444; font-family:monospace; margin-bottom:1.5rem; }
+.title { font-size:26px; color:#e8e0c8; line-height:1.2; margin-bottom:0.75rem; font-family:Georgia,serif; }
+.title span { color:#c4a96a; }
+.sub { font-size:13px; color:#666; line-height:1.6; margin-bottom:1rem; max-width:340px; }
+.note { font-size:11px; color:#444; line-height:1.5; margin-bottom:2rem; max-width:320px; font-style:italic; }
+.btn { display:inline-block; padding:14px 40px; background:transparent; border:1px solid #c4a96a; border-radius:8px; color:#c4a96a; font-size:15px; font-family:Georgia,serif; letter-spacing:1px; -webkit-appearance:none; appearance:none; cursor:pointer; user-select:none; -webkit-user-select:none; text-decoration:none; }
+.btn:active { background:rgba(196,169,106,0.15); }
+.rave-badge { margin-top:2rem; font-size:10px; color:#222; font-family:monospace; letter-spacing:2px; }
+#question { padding:1.5rem 1.25rem 2rem; flex-direction:column; }
+.q-header { margin-bottom:1.5rem; }
+.q-cat { display:inline-block; font-size:9px; letter-spacing:2px; font-family:monospace; padding:4px 8px; border-radius:4px; margin-bottom:10px; }
+.q-bar { height:2px; background:#1a1a2e; border-radius:1px; margin-bottom:10px; }
+.q-fill { height:2px; border-radius:1px; transition:width 0.4s ease; }
+.q-count { font-size:10px; color:#333; font-family:monospace; }
+.q-text { font-size:16px; color:#e8e0c8; line-height:1.5; margin-bottom:1.5rem; font-family:Georgia,serif; }
+.opts { display:flex; flex-direction:column; gap:10px; }
+.opt { display:flex; align-items:flex-start; gap:12px; padding:14px 14px; background:#0f0f1a; border:1px solid #1e1e2e; border-radius:10px; text-align:left; width:100%; -webkit-appearance:none; appearance:none; cursor:pointer; user-select:none; -webkit-user-select:none; font-family:Georgia,serif; color:#888; }
+.opt.sel { background:rgba(196,169,106,0.1); border-color:#c4a96a; color:#e8e0c8; }
+.opt:active { background:rgba(196,169,106,0.08); }
+.opt-l { min-width:22px; height:22px; border-radius:50%; background:#1a1a2e; display:flex; align-items:center; justify-content:center; font-size:10px; color:#444; font-family:monospace; flex-shrink:0; margin-top:1px; }
+.opt.sel .opt-l { background:#c4a96a; color:#fff; }
+.opt-t { font-size:14px; line-height:1.4; flex:1; }
+.nav { display:flex; justify-content:space-between; align-items:center; margin-top:1.25rem; }
+.back { background:none; border:none; color:#333; font-size:12px; font-family:monospace; padding:8px 4px; -webkit-appearance:none; appearance:none; cursor:pointer; user-select:none; -webkit-user-select:none; }
+.next { padding:10px 22px; background:transparent; border:1px solid #c4a96a; border-radius:6px; color:#c4a96a; font-size:13px; font-family:Georgia,serif; -webkit-appearance:none; appearance:none; cursor:pointer; user-select:none; -webkit-user-select:none; }
+.next[disabled] { border-color:#222; color:#333; }
+.next:active:not([disabled]) { background:rgba(196,169,106,0.15); }
+#result { padding:1.5rem 1.25rem 2rem; flex-direction:column; align-items:center; justify-content:center; }
+.r-tag { font-size:9px; letter-spacing:3px; color:#444; font-family:monospace; margin-bottom:1rem; }
+.r-done { font-size:22px; color:#e8e0c8; margin-bottom:0.5rem; font-family:Georgia,serif; }
+.r-sub { font-size:12px; color:#555; margin-bottom:1.5rem; text-align:center; line-height:1.5; max-width:300px; }
+.code { background:#0f0f1a; border:1px solid #2a2a4a; border-radius:10px; padding:1.25rem; width:100%; max-width:360px; margin-bottom:1rem; text-align:center; }
+.code-l { font-size:10px; letter-spacing:2px; color:#444; font-family:monospace; margin-bottom:10px; }
+.code-v { font-size:12px; color:#c4a96a; font-family:monospace; word-break:break-all; line-height:1.6; -webkit-user-select:all; user-select:all; }
+.copy { width:100%; max-width:360px; padding:14px; background:transparent; border:1px solid #c4a96a; border-radius:8px; color:#c4a96a; font-size:14px; font-family:Georgia,serif; margin-bottom:0.75rem; -webkit-appearance:none; appearance:none; cursor:pointer; user-select:none; -webkit-user-select:none; }
+.copy.ok { border-color:#5a9e8a; color:#5a9e8a; }
+.copy:active { background:rgba(196,169,106,0.15); }
+.r-note { font-size:11px; color:#333; text-align:center; line-height:1.5; max-width:320px; }
+</style>
+</head>
+<body>
+
+<div id="intro" class="screen active">
+<div class="tag">ТЕСТ · СТИЛЬ ПРИВЯЗАННОСТИ · 2026</div>
+<div class="title">Как ты<br><span>любишь</span></div>
+<div class="sub">42 вопроса о том, как ты ведёшь себя в отношениях. Без правильных и неправильных ответов.</div>
+<div class="note">Отвечай первым импульсом, не думай долго. Это даст самый честный результат.</div>
+<button class="btn" data-go="start">Начать →</button>
+<div class="rave-badge">by Alexey · 2026</div>
+</div>
+
+<div id="question" class="screen">
+<div class="q-header">
+<div class="q-cat" id="qCat"></div>
+<div class="q-bar"><div class="q-fill" id="qFill"></div></div>
+<div class="q-count" id="qCount"></div>
+</div>
+<div class="q-text" id="qText"></div>
+<div class="opts" id="qOpts"></div>
+<div class="nav">
+<button class="back" data-go="back">← назад</button>
+<button class="next" id="btnNext" data-go="next" disabled>далее →</button>
+</div>
+</div>
+
+<div id="result" class="screen">
+<div class="r-tag">ГОТОВО</div>
+<div class="r-done">Спасибо 🖤</div>
+<div class="r-sub">Скопируй этот код и отправь его мне в чат. Я расшифрую ответы и разберём всё вместе.</div>
+<div class="code">
+<div class="code-l">ТВОЙ КОД</div>
+<div class="code-v" id="resultCode"></div>
+</div>
+<button class="copy" id="btnCopy" data-go="copy">Скопировать</button>
+<div class="r-note">Без расшифровки это просто буквы. Ничего страшного там нет 🙂</div>
+</div>
+
+<script>
+var Q = [
+{id:1,c:"Страхи",col:"#c4607a",t:"Я часто боюсь, что любимый человек меня разлюбит.",o:["Да, часто думаю об этом","Бывает, но не навязчиво","Редко или никогда"]},
+{id:2,c:"Близость",col:"#7a6adf",t:"Мне легко проявлять нежность к любимому человеку.",o:["Мне это даётся с трудом","Да, это естественно","Мне некомфортно это делать"]},
+{id:3,c:"Страхи",col:"#c4607a",t:"Мне кажется, что если кто-нибудь увидит моё истинное лицо — никогда меня не полюбит.",o:["Да, именно так думаю","Нет, я принимаю себя","Мне всё равно что думают другие"]},
+{id:4,c:"Расставание",col:"#5a9e8a",t:"Я быстро отхожу после расставания. Мне удивительно легко выбросить человека из головы.",o:["Нет, расставание даётся тяжело","Грущу, но восстанавливаюсь","Да, отхожу быстро"]},
+{id:5,c:"Страхи",col:"#c4607a",t:"Когда у меня никого нет, я боюсь и чувствую свою неполноценность.",o:["Да, одиночество меня пугает","Нормально, но хочется близости","Мне комфортно быть одному"]},
+{id:6,c:"Поддержка",col:"#c4a96a",t:"Мне трудно эмоционально поддержать любимого человека, когда у него плохое настроение.",o:["Я всегда стараюсь поддержать","Поддерживаю, иногда не знаю как","Да, мне это даётся непросто"]},
+{id:7,c:"Страхи",col:"#c4607a",t:"Когда любимого человека нет рядом, я подозреваю, что он мне изменяет.",o:["Да, эти мысли бывают часто","Доверяю, хотя иногда волнуюсь","Меня это мало беспокоит"]},
+{id:8,c:"Зависимость",col:"#7a9cb8",t:"Меня не смущает зависимость от любимого человека.",o:["Зависимость меня дискомфортит","Всё ок, это часть близости","Ненавижу ощущение зависимости"]},
+{id:9,c:"Зависимость",col:"#7a9cb8",t:"Независимость для меня важнее отношений.",o:["Нет, близость важнее","Важно и то, и другое","Да, свобода прежде всего"]},
+{id:10,c:"Близость",col:"#7a6adf",t:"Я не люблю делиться сокровенными мыслями с любимым человеком.",o:["Мне нравится делиться личным","Делюсь, когда есть доверие","Предпочитаю держать при себе"]},
+{id:11,c:"Страхи",col:"#c4607a",t:"Я боюсь, что любимый человек не ответит взаимностью на проявление чувств.",o:["Да, этот страх останавливает","Бывает, но всё равно выражаю","Нет, меня это не беспокоит"]},
+{id:12,c:"Близость",col:"#7a6adf",t:"Меня всё устраивает в отношениях.",o:["Часто что-то не так, тревожусь","В целом да, всё хорошо","Мне сложно долго быть довольным"]},
+{id:13,c:"Близость",col:"#7a6adf",t:"У меня нет необходимости притворяться кем-то другим в отношениях.",o:["Иногда маскируюсь из страха потерять","Да, я остаюсь собой","Держу дистанцию, не притворяюсь"]},
+{id:14,c:"Страхи",col:"#c4607a",t:"Я много думаю об отношениях.",o:["Да, думаю очень много","Думаю, но не навязчиво","Стараюсь не зацикливаться"]},
+{id:15,c:"Зависимость",col:"#7a9cb8",t:"Мне неприятно зависеть от любимого человека.",o:["Зависимость меня не пугает","Небольшая зависимость — норма","Да, ненавижу это ощущение"]},
+{id:16,c:"Привязанность",col:"#c4607a",t:"Я слишком быстро привязываюсь в отношениях.",o:["Да, привязываюсь очень быстро","Привязываюсь постепенно","Привязываться — не про меня"]},
+{id:17,c:"Близость",col:"#7a6adf",t:"Мне совсем не трудно рассказать любимому о своих потребностях и желаниях.",o:["Мне тяжело об этом говорить","Да, говорю открыто","Предпочитаю справляться сам(а)"]},
+{id:18,c:"Эмоции",col:"#7a9cb8",t:"Иногда любимый человек без явной причины меня раздражает.",o:["Я скорее тревожусь, чем раздражаюсь","Бывает, но редко","Да, раздражение бывает часто"]},
+{id:19,c:"Эмоции",col:"#7a9cb8",t:"Я чутко реагирую на настроение любимого человека.",o:["Да, очень чутко — слишком даже","Замечаю и реагирую адекватно","Мне сложно уловить чужое настроение"]},
+{id:20,c:"Доверие",col:"#5a9e8a",t:"Большинство людей честные и надёжные.",o:["Боюсь доверять людям","Да, люди в целом заслуживают доверия","Предпочитаю не рассчитывать на других"]},
+{id:21,c:"Зависимость",col:"#7a9cb8",t:"Я предпочитаю случайные связи с разными людьми близости с одним человеком.",o:["Хочу глубокой близости с одним","Важна и близость, и пространство","Да, обязательства меня тяготят"]},
+{id:22,c:"Близость",col:"#7a6adf",t:"Мне приятно высказывать любимому человеку свои мысли и чувства.",o:["Хочу, но боюсь реакции","Да, это естественная часть близости","Предпочитаю держать мысли при себе"]},
+{id:23,c:"Страхи",col:"#c4607a",t:"Если мой партнёр меня бросит, я больше никогда никого не встречу.",o:["Да, такие мысли бывают","Расстроюсь, но найду в себе силы","Вряд ли — я не так привязываюсь"]},
+{id:24,c:"Дистанция",col:"#7a9cb8",t:"Меня нервирует излишнее сближение.",o:["Нет, хочу максимальной близости","Близость — хорошо, но нужно пространство","Да, когда слишком близко — дискомфортно"]},
+{id:25,c:"Конфликты",col:"#c4607a",t:"В споре вместо того чтобы всё обсудить, я сгоряча говорю то, о чём потом сожалею.",o:["Да, эмоции берут верх","Стараюсь сдерживаться, бывают срывы","Я скорее ухожу от конфликтов"]},
+{id:26,c:"Конфликты",col:"#c4607a",t:"Ссоры — не причина сомневаться в отношениях.",o:["Ссора для меня — угроза потери","Согласна, ссоры — это нормально","Ссора для меня — сигнал выйти"]},
+{id:27,c:"Дистанция",col:"#7a9cb8",t:"Те, с кем я встречаюсь, стараются сократить дистанцию, и мне это неприятно.",o:["Мне, наоборот, хочется больше близости","Нормально — близость взаимна","Да, когда давят — хочется отстраниться"]},
+{id:28,c:"Страхи",col:"#c4607a",t:"Я боюсь, что никому не нравлюсь.",o:["Да, это постоянная мысль","Бывает неуверенность, но не сильная","Нет, меня это не волнует"]},
+{id:29,c:"Эмоции",col:"#7a9cb8",t:"Некоторым со мной скучно, потому что я не люблю драматизировать.",o:["Я как раз склонна к драматизации","Я эмоциональна, но не чрезмерно","Да, я не люблю лишних эмоций"]},
+{id:30,c:"Дистанция",col:"#7a9cb8",t:"Я скучаю в разлуке, но, когда мы вместе, мне хочется сбежать.",o:["Нет, хочу быть рядом как можно дольше","Наслаждаюсь и временем вместе, и разлукой","Да, близость начинает тяготить"]},
+{id:31,c:"Конфликты",col:"#c4607a",t:"Мне несложно выразить своё несогласие кому бы то ни было.",o:["Боюсь конфликтов и стараюсь избегать","Да, могу спокойно не согласиться","Предпочитаю молчать и уйти"]},
+{id:32,c:"Зависимость",col:"#7a9cb8",t:"Терпеть не могу, когда кто-то от меня зависит.",o:["Мне нравится быть нужной","Нормально воспринимаю зависимость близких","Да, это меня напрягает"]},
+{id:33,c:"Ревность",col:"#c4a96a",t:"Если интересный мне человек поглядывает на других — мне всё равно. Чуть-чуть ревную, но быстро проходит.",o:["Ревность накрывает сильно и надолго","Да, ревную немного — быстро проходит","Ощущаю что-то вроде облегчения"]},
+{id:34,c:"Ревность",col:"#c4a96a",t:"Если интересный мне человек смотрит на других, я чувствую облегчение — серьёзных отношений он не планирует.",o:["Нет, это бы меня расстроило","Нет, мне было бы неприятно","Да, именно так бы и почувствовала"]},
+{id:35,c:"Ревность",col:"#c4a96a",t:"Если интересный мне человек поглядывает на других, я впадаю в депрессию.",o:["Да, это очень задевает","Расстраиваюсь, но не надолго","Нет, не придала бы значения"]},
+{id:36,c:"Реакции",col:"#5a9e8a",t:"Если мы только начали встречаться, а он отдаляется — я спрошу что случилось, но не решу, что дело во мне.",o:["Сразу решу, что виновата я","Да, спрошу спокойно, без самообвинений","Обрадуюсь — больше пространства"]},
+{id:37,c:"Реакции",col:"#5a9e8a",t:"Если мы только начали встречаться, а любимый отдаляется и проявляет холодность — ничего страшного, я даже обрадуюсь.",o:["Нет, буду очень тревожиться","Нет, попытаюсь разобраться","Да, вздохну с облегчением"]},
+{id:38,c:"Реакции",col:"#5a9e8a",t:"Если мы только начали встречаться, а любимый отдаляется и проявляет холодность — это наверняка моя вина.",o:["Да, первая мысль — я что-то сделала не так","Нет, разберусь без самобичевания","Нет, просто рада что отстал"]},
+{id:39,c:"Расставание",col:"#5a9e8a",t:"Если любимый меня бросит, я ему покажу что он потерял (пусть поревнует).",o:["Да, захочется это сделать","Скорее просто переживу и двинусь дальше","Вряд ли — лишняя трата энергии"]},
+{id:40,c:"Расставание",col:"#5a9e8a",t:"Если мы встречаемся несколько месяцев, а любимый объявляет что всё кончено — я расстроюсь, но ненадолго.",o:["Нет, это был бы сильный удар надолго","Да, расстроюсь, но восстановлюсь","Даже почувствую облегчение"]},
+{id:41,c:"Привязанность",col:"#7a6adf",t:"Когда я наконец получаю в отношениях то, чего мне хотелось — интерес пропадает.",o:["Нет, именно тогда всё начинается","Нет, довольна и наслаждаюсь","Да, такое бывает"]},
+{id:42,c:"Привязанность",col:"#7a6adf",t:"Я в хороших платонических отношениях с бывшими — ведь у нас столько общего.",o:["Мне тяжело поддерживать дружбу с бывшими","Да, с некоторыми остаёмся в хороших отношениях","Предпочитаю полный разрыв — проще"]},
+];
+
+var cur = 0;
+var ans = {};
+
+function pad2(n){return n<10?'0'+n:''+n;}
+
+function render(){
+  var q = Q[cur];
+  var answered = 0;
+  for(var k in ans) if(ans.hasOwnProperty(k)) answered++;
+  var pct = Math.round((answered/Q.length)*100);
+
+  var cat = document.getElementById('qCat');
+  cat.textContent = q.c.toUpperCase();
+  cat.style.color = q.col;
+  cat.style.border = '1px solid ' + q.col + '55';
+  cat.style.background = q.col + '15';
+
+  document.getElementById('qFill').style.width = pct+'%';
+  document.getElementById('qFill').style.background = q.col;
+  document.getElementById('qCount').textContent = pad2(cur+1)+' / '+pad2(Q.length);
+  document.getElementById('qText').textContent = q.t;
+
+  var opts = document.getElementById('qOpts');
+  opts.innerHTML = '';
+  var letters = ['А','Б','В'];
+  for(var i=0; i<q.o.length; i++){
+    var selected = ans[q.id] === i;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt' + (selected ? ' sel' : '');
+    btn.setAttribute('data-idx', i);
+    btn.setAttribute('data-go', 'opt');
+    btn.innerHTML = '<div class="opt-l">'+letters[i]+'</div><div class="opt-t">'+q.o[i]+'</div>';
+    opts.appendChild(btn);
+  }
+
+  document.querySelector('.back').style.visibility = cur===0 ? 'hidden' : 'visible';
+  var nextBtn = document.getElementById('btnNext');
+  if(ans[q.id] === undefined){ nextBtn.setAttribute('disabled','disabled'); }
+  else { nextBtn.removeAttribute('disabled'); }
+  nextBtn.textContent = cur === Q.length-1 ? 'Готово ✓' : 'далее →';
+}
+
+function selectOpt(idx){
+  var q = Q[cur];
+  ans[q.id] = idx;
+  render();
+}
+
+function go(action, data){
+  if(action === 'start'){
+    document.getElementById('intro').classList.remove('active');
+    document.getElementById('question').classList.add('active');
+    render();
+  } else if(action === 'next'){
+    if(cur < Q.length-1){ cur++; render(); window.scrollTo(0,0); }
+    else { showResult(); }
+  } else if(action === 'back'){
+    if(cur > 0){ cur--; render(); window.scrollTo(0,0); }
+  } else if(action === 'opt'){
+    selectOpt(parseInt(data,10));
+  } else if(action === 'copy'){
+    doCopy();
+  }
+}
+
+function showResult(){
+  var arr = [];
+  for(var i=0; i<Q.length; i++){
+    var a = ans[Q[i].id];
+    arr.push(a !== undefined ? String.fromCharCode(65+a) : 'X');
+  }
+  document.getElementById('resultCode').textContent = 'ATT-'+arr.join('')+'-2026';
+  document.getElementById('question').classList.remove('active');
+  document.getElementById('result').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function doCopy(){
+  var code = document.getElementById('resultCode').textContent;
+  var btn = document.getElementById('btnCopy');
+  var done = function(){
+    btn.textContent = 'Скопировано ✓';
+    btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent='Скопировать'; btn.classList.remove('ok'); }, 2000);
+  };
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done, function(){ fallback(code, done); });
+      return;
+    }
+  } catch(e){}
+  fallback(code, done);
+}
+
+function fallback(text, cb){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.readOnly = true;
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  var range = document.createRange();
+  range.selectNodeContents(ta);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  ta.setSelectionRange(0, 99999);
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+  if(cb) cb();
+}
+
+document.body.addEventListener('click', function(e){
+  var target = e.target;
+  while(target && target !== document.body){
+    var action = target.getAttribute && target.getAttribute('data-go');
+    if(action){
+      if(target.hasAttribute('disabled')) return;
+      var data = target.getAttribute('data-idx');
+      go(action, data);
+      return;
+    }
+    target = target.parentNode;
+  }
+});
+</script>
+</body>
+</html>
